@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chess Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ddd0;--surface:#f7f0e8;--ink:#2e2118;--muted:#75604f;--line:#cdb9a6;--accent:#7a4a2b;--on:#fff;--win:#4f7a3c;--loss:#a8402f;--draw:#a38a2a;--warn:#b8741f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1611;--surface:#2a1f18;--ink:#f0e4d6;--muted:#bfa994;--line:#4a3a2d;--accent:#d19a66;--on:#1e1611;--win:#9bc47a;--loss:#e68a74;--draw:#d9c46b;--warn:#e0a85a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1e1611;--surface:#2a1f18;--ink:#f0e4d6;--muted:#bfa994;--line:#4a3a2d;--accent:#d19a66;--on:#1e1611;--win:#9bc47a;--loss:#e68a74;--draw:#d9c46b;--warn:#e0a85a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+h1{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+h2{font-size:1.15rem;font-weight:600;margin-bottom:12px}
+.board{display:grid;grid-template-columns:repeat(16,1fr);height:10px;margin:10px 0 22px;border-radius:3px;overflow:hidden}
+.board i:nth-child(odd){background:var(--accent)}.board i:nth-child(even){background:var(--line)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat b{display:block;font:800 1.7rem "Bricolage Grotesque",system-ui,sans-serif}.stat span{color:var(--muted);font-size:.9rem}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:3px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+.full{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--ink);cursor:pointer;font-size:.9rem}
+.chips input{accent-color:var(--warn);padding:0}
+.chips label:has(input:checked){border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,transparent)}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:10px 16px;background:var(--accent);color:var(--on);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}.sub{font-size:1rem;margin:14px 0 6px}td select{padding:2px 4px;font-size:.8rem}
+.bar{display:grid;grid-template-columns:150px 1fr 30px;gap:8px;align-items:center;margin:5px 0;font-size:.92rem}
+.bar div{height:12px;background:var(--warn);border-radius:3px}
+.muted{color:var(--muted)}.stat b span{font-size:inherit}.stat .W,.W{color:var(--win)}.stat .L,.L{color:var(--loss)}.stat .D,.D{color:var(--draw)}
+svg{width:100%;height:auto;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+<main>
+<h1>Chess Project</h1>
+
+
+<section><div class="stats" id="stats"></div></section>
+
+<section><h2 id="ft">Add a game</h2>
+<form id="f">
+<label>Date<input type="date" id="date" required></label>
+<label>I played<select id="color"><option>White</option><option>Black</option></select></label>
+<label>Result<select id="result"><option>win</option><option>loss</option><option>draw</option></select></label>
+<label>My rating after<input type="number" id="rating" required></label>
+<label>Opponent rating<input type="number" id="opp"></label>
+<label>Number of moves<input type="number" id="moves"></label>
+<label>Opening or defense<input id="opening" list="ops" placeholder="e.g. Italian Game"></label>
+<label>Who chose it<select id="chose"><option value="me">I did</option><option value="opp">My opponent</option><option value="">Not sure</option></select></label>
+<datalist id="ops"><option>Italian Game<option>Ruy Lopez<option>Scotch Game<option>Vienna Game<option>Queen’s Gambit<option>London System<option>Sicilian Defense<option>French Defense<option>Caro-Kann Defense<option>Scandinavian Defense<option>Petrov’s Defense<option>Philidor Defense<option>King’s Pawn Opening<option>Queen’s Pawn Opening</datalist>
+<label>How it ended<select id="end"><option>Checkmate</option><option>Resignation</option><option>Timeout</option><option>Stalemate</option><option>Draw agreed</option><option>Repetition</option><option>Insufficient material</option><option>Other</option></select></label>
+<div class="full"><label>Mistakes in this game (tap all that apply)</label><div class="chips" id="chips"></div></div>
+<label class="full">Note<textarea id="note" rows="2"></textarea></label>
+<div class="full row"><button type="submit" id="sb">Save game</button><button type="button" class="ghost" id="cancel" hidden>Cancel edit</button></div>
+</form></section>
+
+<section><h2>Rating over time</h2><div id="chart"></div></section>
+<section><h2>Win rate by color</h2><div class="stats" id="colors"></div><p class="muted">Win rate = wins divided by games played. Draws count as not winning.</p></section>
+<section><h2>Openings and defenses</h2><p class="muted" id="opnote"></p><h3 class="sub">I chose these</h3><div class="scroll"><table id="ops-table"></table></div><h3 class="sub">My opponent chose these</h3><div class="scroll"><table id="opp-table"></table></div></section>
+<section><h2>Mistakes</h2><div id="mistakes"></div></section>
+<section><div class="row"><h2>Games</h2><div><button class="ghost" id="csv">Download CSV</button></div></div><div class="scroll"><table id="games"></table></div></section>
+</main>
+<script>
+const MIST=["Hung a rook","Hung the queen","Hung another piece","Missed a tactic","Missed opponent’s threat","Time trouble","Opening mistake","Endgame mistake"];
+const KEY="chess-tracker-v1";
+// Sample games (made up) so the app has something to show on first open.
+const S=(date,color,opening,chose,result,rating,opp,end,moves,mistakes=[])=>({date,color,opening,chose,result,rating,opp,end,moves,mistakes,note:""});
+const SEED=[
+S("2026-01-05","White","Italian Game","me","win",808,795,"Checkmate",31),
+S("2026-01-06","Black","Queen’s Pawn Opening","opp","loss",800,822,"Resignation",27,["Hung a rook"]),
+S("2026-01-08","White","Italian Game","me","win",809,801,"Resignation",24),
+S("2026-01-09","Black","Caro-Kann Defense","me","loss",801,815,"Checkmate",38,["Missed opponent’s threat"]),
+S("2026-01-11","White","Scotch Game","me","draw",802,810,"Stalemate",56,["Endgame mistake"]),
+S("2026-01-12","Black","Caro-Kann Defense","me","win",811,806,"Timeout",42),
+S("2026-01-14","White","Italian Game","me","loss",803,819,"Checkmate",22,["Hung a rook","Opening mistake"]),
+S("2026-01-15","Black","London System","opp","win",812,808,"Checkmate",35),
+S("2026-01-17","White","Italian Game","me","win",821,817,"Resignation",29),
+S("2026-01-18","Black","Caro-Kann Defense","me","win",830,824,"Checkmate",40),
+S("2026-01-20","Black","London System","opp","loss",822,835,"Timeout",51,["Time trouble","Hung a rook"]),
+S("2026-01-21","White","Scotch Game","me","win",831,826,"Checkmate",33)];
+let G;try{G=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(G)||!G.length)G=SEED;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("chips").innerHTML=MIST.map(m=>`<label><input type="checkbox" value="${esc(m)}">${esc(m)}</label>`).join("");
+$("date").value=new Date().toISOString().slice(0,10);
+
+// Add or edit a game
+let ed=-1;
+$("f").onsubmit=e=>{e.preventDefault();
+const o={date:$("date").value,color:$("color").value,opening:$("opening").value.trim(),chose:$("chose").value,result:$("result").value,rating:+$("rating").value,opp:+$("opp").value||null,end:$("end").value,moves:+$("moves").value||null,mistakes:[...document.querySelectorAll("#chips input:checked")].map(i=>i.value),note:$("note").value.trim()};if(ed>=0){G[ed]=o}else{G.push(o)}
+save();resetf();render()};
+function resetf(){ed=-1;["opening","opp","moves","note","rating"].forEach(i=>$(i).value="");document.querySelectorAll("#chips input").forEach(i=>i.checked=false);$("sb").textContent="Save game";$("cancel").hidden=true;$("ft").textContent="Add a game"}
+$("cancel").onclick=resetf;
+function edit(i){const g=G[i];ed=i;$("date").value=g.date;$("color").value=g.color;$("result").value=g.result;$("rating").value=g.rating;$("opp").value=g.opp||"";$("moves").value=g.moves||"";$("opening").value=g.opening||"";$("chose").value=g.chose||"";$("end").value=g.end||"Other";$("note").value=g.note||"";document.querySelectorAll("#chips input").forEach(c=>c.checked=g.mistakes.includes(c.value));$("sb").textContent="Save changes";$("cancel").hidden=false;$("ft").textContent="Edit game";$("f").scrollIntoView({behavior:"smooth"})}
+function del(i){G.splice(i,1);resetf();save();render()}
+function setc(i,v){G[i].chose=v;save();render()}
+
+// Win rate by color
+function colors(){$("colors").innerHTML=["White","Black"].map(c=>{const a=G.filter(g=>g.color==c),w=a.filter(g=>g.result=="win").length,l=a.filter(g=>g.result=="loss").length,d=a.length-w-l;return `<div class="stat"><b>${a.length?Math.round(w/a.length*100):0}%</b><span>${c}: ${a.length} games, ${w}-${d}-${l}</span></div>`}).join("")}
+
+// Rating chart, drawn as SVG
+function chart(){colors();const n=G.length;if(n<2){$("chart").innerHTML='<p class="muted">Add two games to see your line.</p>';return}
+const W=640,H=230,p=36,r=G.map(g=>g.rating),lo=Math.min(...r)-10,hi=Math.max(...r)+10;
+const x=i=>p+i*(W-p-14)/(n-1),y=v=>H-24-(v-lo)*(H-44)/(hi-lo);
+const pk=r.indexOf(Math.max(...r));
+let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating after each game">`;
+for(let k=0;k<=3;k++){const v=Math.round(lo+(hi-lo)*k/3);s+=`<line x1="${p}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="4" y="${y(v)+4}" font-size="11" fill="var(--muted)">${v}</text>`}
+s+=r.slice(1).map((v,i)=>`<line x1="${x(i)}" y1="${y(r[i])}" x2="${x(i+1)}" y2="${y(v)}" stroke="${v>r[i]?"var(--win)":v<r[i]?"var(--loss)":"var(--muted)"}" stroke-width="2.5" stroke-linecap="round"/>`).join("");
+G.forEach((g,i)=>{const c=i==0?"var(--muted)":g.rating>r[i-1]?"var(--win)":g.rating<r[i-1]?"var(--loss)":"var(--muted)";s+=`<circle cx="${x(i)}" cy="${y(g.rating)}" r="3.5" fill="${c}"><title>Game ${i+1}: ${g.rating} (${g.result})</title></circle>`});
+s+=`<text x="${Math.min(x(pk),W-70)}" y="${y(r[pk])-9}" font-size="12" font-weight="700" fill="var(--ink)">Peak ${r[pk]}</text>`;
+s+=`<text x="${p}" y="${H-5}" font-size="11" fill="var(--muted)">Game 1</text><text x="${W-60}" y="${H-5}" font-size="11" fill="var(--muted)">Game ${n}</text></svg>`;
+$("chart").innerHTML=s}
+
+// Draw everything on the page
+function render(){
+const w=G.filter(g=>g.result=="win").length,l=G.filter(g=>g.result=="loss").length,d=G.length-w-l,last=G[G.length-1];
+$("stats").innerHTML=[[last?last.rating:"–","Current rating"],[last?Math.max(...G.map(g=>g.rating)):"–","Peak rating"],[G.length,"Games"],[`<span class="W">${w}</span>-<span class="D">${d}</span>-<span class="L">${l}</span>`,"Wins-draws-losses"]].map(a=>`<div class="stat"><b>${a[0]}</b><span>${a[1]}</span></div>`).join("");
+chart();
+const tab=who=>{const m={};G.filter(g=>g.opening&&g.chose==who).forEach(g=>{const k=g.color+"|"+g.opening;m[k]=m[k]||{c:g.color,o:g.opening,n:0,w:0,d:0,l:0};const e=m[k];e.n++;g.result=="win"?e.w++:g.result=="loss"?e.l++:e.d++});
+return Object.values(m).sort((a,b)=>(b.n>=3)-(a.n>=3)||((b.w+b.d/2)/b.n-(a.w+a.d/2)/a.n)||b.n-a.n)};const rows=tab("me"),orows=tab("opp");
+const un=G.filter(g=>g.opening&&!g.chose).length;
+$("opnote").textContent="Score = wins plus half of draws. Openings with fewer than 3 games are in grey, because one game can’t tell you much."+(un?" "+un+" games are left out until you mark who chose the opening.":"");
+const ot=rs=>"<tr><th>Opening or defense</th><th>Color</th><th>Games</th><th>W-D-L</th><th>Score</th></tr>"+(rs.length?"":"<tr><td colspan=5 class=muted>None yet. Mark who chose the opening in the games list below.</td></tr>")+rs.map(e=>`<tr class="${e.n<3?"muted":""}"><td>${esc(e.o)}</td><td>${e.c}</td><td>${e.n}</td><td>${e.w}-${e.d}-${e.l}</td><td>${Math.round((e.w+e.d/2)/e.n*100)}%</td></tr>`).join("");$("ops-table").innerHTML=ot(rows);$("opp-table").innerHTML=ot(orows);
+const c={};G.forEach(g=>g.mistakes.forEach(k=>c[k]=(c[k]||0)+1));
+const ks=Object.entries(c).sort((a,b)=>b[1]-a[1]),mx=ks.length?ks[0][1]:1;
+$("mistakes").innerHTML=ks.length?ks.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div style="width:${v/mx*100}%"></div><b>${v}</b></div>`).join(""):'<p class="muted">Tag mistakes when you save a game and they’ll be counted here.</p>';
+$("games").innerHTML="<tr><th>#</th><th>Date</th><th>Color</th><th>Opening</th><th>Result</th><th>Rating</th><th>Ended</th><th>Mistakes</th><th></th></tr>"+G.map((g,i)=>[g,i]).reverse().map(([g,i])=>`<tr><td>${i+1}</td><td>${g.date.slice(5)}</td><td>${g.color}</td><td>${esc(g.opening||"–")}${g.opening?`<br><select onchange="setc(${i},this.value)" aria-label="Who chose the opening in game ${i+1}"><option value="">Who chose it?</option><option value="me"${g.chose=="me"?" selected":""}>I did</option><option value="opp"${g.chose=="opp"?" selected":""}>Opponent</option></select>`:""}</td><td class="${g.result[0].toUpperCase()}">${g.result}</td><td>${g.rating}</td><td>${esc(g.end||"–")}</td><td>${esc(g.mistakes.join(", ")||"–")}</td><td><button class="ghost" onclick="edit(${i})" aria-label="Edit game ${i+1}">Edit</button> <button class="ghost" onclick="del(${i})" aria-label="Delete game ${i+1}">Delete</button></td></tr>`).join("")}
+
+// Export all games as a spreadsheet
+$("csv").onclick=()=>{const h=["date","color","opening","chose","result","rating","opp","end","moves","mistakes","note"];
+const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+const t=[h.join(",")].concat(G.map(g=>h.map(k=>q(k=="mistakes"?g.mistakes.join("; "):g[k])).join(","))).join("\n");
+const a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(t);a.download="chess-games.csv";a.click()};
+render();
+</script>
+</body>
+</html>
