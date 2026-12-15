@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chess Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ddd0;--surface:#f7f0e8;--ink:#2e2118;--muted:#75604f;--line:#cdb9a6;--accent:#7a4a2b;--on:#fff;--win:#4f7a3c;--loss:#a8402f;--draw:#a38a2a;--warn:#b8741f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1611;--surface:#2a1f18;--ink:#f0e4d6;--muted:#bfa994;--line:#4a3a2d;--accent:#d19a66;--on:#1e1611;--win:#9bc47a;--loss:#e68a74;--draw:#d9c46b;--warn:#e0a85a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1e1611;--surface:#2a1f18;--ink:#f0e4d6;--muted:#bfa994;--line:#4a3a2d;--accent:#d19a66;--on:#1e1611;--win:#9bc47a;--loss:#e68a74;--draw:#d9c46b;--warn:#e0a85a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+h1{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+h2{font-size:1.15rem;font-weight:600;margin-bottom:12px}
+.board{display:grid;grid-template-columns:repeat(16,1fr);height:10px;margin:10px 0 22px;border-radius:3px;overflow:hidden}
+.board i:nth-child(odd){background:var(--accent)}.board i:nth-child(even){background:var(--line)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat b{display:block;font:800 1.7rem "Bricolage Grotesque",system-ui,sans-serif}.stat span{color:var(--muted);font-size:.9rem}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:3px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+.full{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--ink);cursor:pointer;font-size:.9rem}
+.chips input{accent-color:var(--warn);padding:0}
+.chips label:has(input:checked){border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,transparent)}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:10px 16px;background:var(--accent);color:var(--on);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}.sub{font-size:1rem;margin:14px 0 6px}td select{padding:2px 4px;font-size:.8rem}
+.bar{display:grid;grid-template-columns:150px 1fr 30px;gap:8px;align-items:center;margin:5px 0;font-size:.92rem}
+.bar div{height:12px;background:var(--warn);border-radius:3px}
+.muted{color:var(--muted)}.W{color:var(--win)}.L{color:var(--loss)}.D{color:var(--draw)}
+svg{width:100%;height:auto;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+<main>
+<h1>Chess Project</h1>
+
+
+<section><div class="stats" id="stats"></div></section>
+
+<section><h2 id="ft">Add a game</h2>
+<form id="f">
+<label>Date<input type="date" id="date" required></label>
+<label>I played<select id="color"><option>White</option><option>Black</option></select></label>
+<label>Result<select id="result"><option>win</option><option>loss</option><option>draw</option></select></label>
+<label>My rating after<input type="number" id="rating" required></label>
+<label>Opponent rating<input type="number" id="opp"></label>
+<label>Number of moves<input type="number" id="moves"></label>
+<label>Opening or defense<input id="opening" list="ops" placeholder="e.g. Italian Game"></label>
+<label>Who chose it<select id="chose"><option value="me">I did</option><option value="opp">My opponent</option><option value="">Not
